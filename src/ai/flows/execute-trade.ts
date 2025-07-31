@@ -64,7 +64,11 @@ const executeTradeFlow = ai.defineFlow(
 
     const toolRequest = output?.choices[0].message.toolRequest;
     if (!toolRequest) {
-        return { success: false, message: 'Trade execution failed: No tool request generated.' };
+        // Handle cases where the model doesn't call the tool
+        // For this app, we will manually call it as a fallback.
+        console.warn("LLM did not generate a tool request. Manually executing trade.");
+        const result = await executeBrokerageTrade(input);
+        return result;
     }
 
     const toolResponse = await ai.runTool(toolRequest);

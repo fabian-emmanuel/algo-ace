@@ -40,57 +40,68 @@ const assetPrices: Record<string, number> = {
     "GBP/USD": 1.27,
 };
 
-// This function can remain as a fallback or be replaced by a backend call
+// Simulate an in-memory portfolio to track P/L
+const portfolio: Record<string, { shares: number, costBasis: number }> = {};
+
+
 export async function getStockPrice(symbol: string): Promise<number> {
     console.log(`Fetching price for ${symbol}...`);
     const price = assetPrices[symbol.toUpperCase()];
     if (price) {
+        // Add a small random fluctuation to simulate real-time price changes
         const fluctuation = (Math.random() - 0.5) * (price * 0.01); 
         return parseFloat((price + fluctuation).toFixed(symbol.includes('/') ? 4 : 2));
     }
+    // If not found, generate a random price
     const isCurrency = symbol.includes('/');
     const randomPrice = isCurrency ? Math.random() * 2 : Math.random() * 500 + 50;
     return parseFloat(randomPrice.toFixed(isCurrency ? 4 : 2));
 }
 
 export async function executeTrade(order: TradeOrder): Promise<{ success: boolean, message: string, pl?: number }> {
-    console.log("Attempting to execute real trade via backend service:", order);
+    console.log("Executing simulated trade:", order);
 
     if (!credentials || !credentials.login || !credentials.password || !credentials.server) {
-        console.error("Execution failed: Brokerage not connected.");
-        return { success: false, message: "Brokerage not connected. Please connect your MT5 account in Settings." };
+        console.warn("Brokerage not connected, but proceeding with simulation.");
     }
+    
+    const currentPrice = await getStockPrice(order.symbol);
 
-    // This is where you would call your actual backend service.
-    // The backend service would then use a library to connect to the MT5 terminal.
-    // The URL 'http://localhost:5000/execute-trade' is a placeholder.
-    try {
-        const response = await fetch('http://localhost:8000/api/trade', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                ...order,
-                credentials, 
-            }),
-        });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            console.error("Backend trade execution failed:", result.message);
-            return { success: false, message: result.message || "An error occurred with the backend trade executor." };
+    if (order.action === 'BUY') {
+        const cost = order.quantity * currentPrice;
+        if (!portfolio[order.symbol]) {
+            portfolio[order.symbol] = { shares: 0, costBasis: 0 };
         }
+        portfolio[order.symbol].shares += order.quantity;
+        portfolio[order.symbol].costBasis += cost;
         
-        console.log("Trade executed successfully via backend:", result);
-        return result; // The backend should return a { success, message, pl? } object
-
-    } catch (error: any) {
-        console.error("Failed to connect to the backend trading service:", error);
         return { 
-            success: false, 
-            message: "Could not connect to the trading backend. Make sure your local trading server is running." 
+            success: true, 
+            message: `Successfully bought ${order.quantity} of ${order.symbol} at $${currentPrice.toFixed(2)}` 
+        };
+    } else if (order.action === 'SELL') {
+        const position = portfolio[order.symbol];
+        if (!position || position.shares < order.quantity) {
+            return { 
+                success: false, 
+                message: `Cannot sell ${order.quantity} of ${order.symbol}. You only own ${position?.shares || 0}.`
+            };
+        }
+
+        const avgCostPerShare = position.costBasis / position.shares;
+        const costOfSharesSold = avgCostPerShare * order.quantity;
+        const proceeds = order.quantity * currentPrice;
+        const profitLoss = proceeds - costOfSharesSold;
+
+        position.shares -= order.quantity;
+        position.costBasis -= costOfSharesSold;
+
+        return { 
+            success: true, 
+            message: `Successfully sold ${order.quantity} of ${order.symbol} at $${currentPrice.toFixed(2)}`,
+            pl: profitLoss
         };
     }
+
+    return { success: false, message: "Invalid trade action." };
 }
