@@ -40,79 +40,57 @@ const assetPrices: Record<string, number> = {
     "GBP/USD": 1.27,
 };
 
-// Simulate a portfolio to track cost basis
-interface PortfolioPosition {
-    units: number; // Changed from shares to be more generic
-    totalCost: number;
-}
-const portfolio: Record<string, PortfolioPosition> = {};
-
+// This function can remain as a fallback or be replaced by a backend call
 export async function getStockPrice(symbol: string): Promise<number> {
     console.log(`Fetching price for ${symbol}...`);
     const price = assetPrices[symbol.toUpperCase()];
     if (price) {
-        // Add a small random fluctuation to simulate real-time price changes
-        const fluctuation = (Math.random() - 0.5) * (price * 0.01); // Fluctuate by up to 1%
+        const fluctuation = (Math.random() - 0.5) * (price * 0.01); 
         return parseFloat((price + fluctuation).toFixed(symbol.includes('/') ? 4 : 2));
     }
-    // Return a random price if the asset is not in our map
     const isCurrency = symbol.includes('/');
     const randomPrice = isCurrency ? Math.random() * 2 : Math.random() * 500 + 50;
     return parseFloat(randomPrice.toFixed(isCurrency ? 4 : 2));
 }
 
 export async function executeTrade(order: TradeOrder): Promise<{ success: boolean, message: string, pl?: number }> {
-    console.log("Attempting to execute trade:", order);
+    console.log("Attempting to execute real trade via backend service:", order);
 
     if (!credentials || !credentials.login || !credentials.password || !credentials.server) {
         console.error("Execution failed: Brokerage not connected.");
         return { success: false, message: "Brokerage not connected. Please connect your MT5 account in Settings." };
     }
 
-    // Simulate trade execution
-    console.log(`Connecting to MT5 server '${credentials.server}' with login '${credentials.login}'...`);
+    // This is where you would call your actual backend service.
+    // The backend service would then use a library to connect to the MT5 terminal.
+    // The URL 'http://localhost:5000/execute-trade' is a placeholder.
+    try {
+        const response = await fetch('http://localhost:8000/api/trade', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                ...order,
+                credentials, 
+            }),
+        });
 
-    // Simulate network delay
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    const price = await getStockPrice(order.symbol);
-    const totalValue = price * order.quantity;
-    const assetType = order.symbol.includes('/') ? 'units' : 'lots';
+        const result = await response.json();
 
-    if (order.action === 'BUY') {
-        if (!portfolio[order.symbol]) {
-            portfolio[order.symbol] = { units: 0, totalCost: 0 };
+        if (!response.ok) {
+            console.error("Backend trade execution failed:", result.message);
+            return { success: false, message: result.message || "An error occurred with the backend trade executor." };
         }
-        portfolio[order.symbol].units += order.quantity;
-        portfolio[order.symbol].totalCost += totalValue;
-        const message = `Successfully executed BUY order for ${order.quantity} ${assetType} of ${order.symbol} at ${price.toFixed(4)} for a total of $${totalValue.toFixed(2)}.`;
-        console.log(message);
-        return { success: true, message };
-    } else { // SELL
-        const position = portfolio[order.symbol];
-        if (!position || position.units < order.quantity) {
-            const message = `Failed to execute SELL order for ${order.quantity} ${assetType} of ${order.symbol}. Insufficient position.`;
-            console.error(message);
-            return { success: false, message };
-        }
+        
+        console.log("Trade executed successfully via backend:", result);
+        return result; // The backend should return a { success, message, pl? } object
 
-        const avgCostPerUnit = position.totalCost / position.units;
-        const costOfSoldUnits = avgCostPerUnit * order.quantity;
-        const profitLoss = totalValue - costOfSoldUnits;
-
-        position.units -= order.quantity;
-        position.totalCost -= costOfSoldUnits;
-        if (position.units === 0) {
-            delete portfolio[order.symbol];
-        }
-
-        const message = `Successfully executed SELL order for ${order.quantity} ${assetType} of ${order.symbol} at ${price.toFixed(4)}. P/L: $${profitLoss.toFixed(2)}.`;
-        console.log(message);
-
-        return {
-            success: true,
-            message: message,
-            pl: parseFloat(profitLoss.toFixed(2)),
+    } catch (error: any) {
+        console.error("Failed to connect to the backend trading service:", error);
+        return { 
+            success: false, 
+            message: "Could not connect to the trading backend. Make sure your local trading server is running." 
         };
     }
 }
