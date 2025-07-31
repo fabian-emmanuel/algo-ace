@@ -4,7 +4,7 @@ import { createContext, useContext, useState, useRef, ReactNode, useEffect } fro
 import { autoTraderAction } from "@/app/actions/autoTrader";
 import type { AutoTraderOutput } from "@/ai/flows/auto-trader";
 import { useToast } from "@/hooks/use-toast";
-import { PlusCircle, MinusCircle, Hand, BrainCircuit } from 'lucide-react';
+import { PlusCircle, MinusCircle, Hand, BrainCircuit, AlertTriangle } from 'lucide-react';
 
 interface LogEntry extends AutoTraderOutput {
     timestamp: string;
@@ -26,6 +26,7 @@ const getIcon = (action: string) => {
         case 'BUY': return PlusCircle;
         case 'SELL': return MinusCircle;
         case 'HOLD': return Hand;
+        case 'ERROR': return AlertTriangle;
         default: return BrainCircuit;
     }
 }
@@ -67,7 +68,7 @@ export function AutoTraderProvider({ children }: { children: ReactNode }) {
                 const errorMessage = e.message || "An unknown error occurred.";
                 setError(errorMessage);
                 toast({
-                    title: "An Error Occurred",
+                    title: "A Critical Error Occurred",
                     description: errorMessage,
                     variant: "destructive"
                 });

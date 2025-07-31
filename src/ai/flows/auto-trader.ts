@@ -26,6 +26,7 @@ const AutoTraderOutputSchema = z.object({
     rationale: z.string(),
     tradeMessage: z.string().optional(),
     pl: z.number().optional().describe("Profit or loss from the trade, if applicable."),
+    error: z.string().optional().describe("An error message if the trade failed."),
 });
 export type AutoTraderOutput = z.infer<typeof AutoTraderOutputSchema>;
 
@@ -118,7 +119,19 @@ const runAutoTraderFlow = ai.defineFlow(
       console.log(`Auto-trader received suggestions: ${symbols.join(', ')}`);
   
       // 2. Run auto-trade for each symbol in parallel
-      const tradePromises = symbols.map(symbol => autoTrade({ symbol }));
+      const tradePromises = symbols.map(async (symbol) => {
+        try {
+            return await autoTrade({ symbol });
+        } catch (e: any) {
+            console.error(`Failed to trade ${symbol}:`, e);
+            return {
+                symbol,
+                action: 'ERROR',
+                rationale: `An error occurred while processing this asset.`,
+                error: e.message || 'Unknown error',
+            };
+        }
+      });
       const results = await Promise.all(tradePromises);
   
       return results;

@@ -3,7 +3,7 @@
 import { useAutoTrader } from "@/context/auto-trader-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { Loader2, Play, Square, BrainCircuit, Hand, MinusCircle, PlusCircle, ServerCrash, ArrowUpRight, ArrowDownRight } from "lucide-react";
+import { Loader2, Play, Square, BrainCircuit, Hand, MinusCircle, PlusCircle, ServerCrash, ArrowUpRight, ArrowDownRight, AlertTriangle } from "lucide-react";
 import { ScrollArea } from "../ui/scroll-area";
 import { Badge } from "../ui/badge";
 import { cn } from "@/lib/utils";
@@ -67,8 +67,8 @@ export function AutoTrader() {
                 )}
                 <div className="space-y-4">
                     {logs.map((log, i) => (
-                        <div key={i} className="flex items-start gap-4 p-3 rounded-lg bg-secondary/50">
-                            <log.icon className="h-6 w-6 text-primary mt-1"/>
+                        <div key={i} className={cn("flex items-start gap-4 p-3 rounded-lg", log.action === 'ERROR' ? 'bg-destructive/20' : 'bg-secondary/50')}>
+                            <log.icon className={cn("h-6 w-6 mt-1", log.action === 'ERROR' ? 'text-destructive' : 'text-primary')}/>
                             <div className="flex-1 space-y-1">
                                 <div className="flex justify-between items-start">
                                   <p className="font-semibold">{log.action} {log.symbol} <span className="text-xs text-muted-foreground font-mono">({log.timestamp})</span></p>
@@ -81,6 +81,7 @@ export function AutoTrader() {
                                 </div>
                                 <p className="text-sm text-muted-foreground">{log.rationale}</p>
                                 {log.tradeMessage && <p className="text-xs text-primary/80 mt-1">{log.tradeMessage}</p>}
+                                {log.error && <p className="text-xs text-destructive/90 mt-1">Error: {log.error}</p>}
                             </div>
                         </div>
                     ))}
@@ -88,7 +89,7 @@ export function AutoTrader() {
                         <div className="flex items-start gap-4 p-3 rounded-lg bg-destructive/20 border border-destructive/50">
                              <ServerCrash className="h-6 w-6 text-destructive mt-1"/>
                              <div className="flex-1">
-                                <p className="font-semibold text-destructive">Error Occurred</p>
+                                <p className="font-semibold text-destructive">Critical System Error</p>
                                 <p className="text-sm text-destructive/80">{error}</p>
                              </div>
                         </div>
