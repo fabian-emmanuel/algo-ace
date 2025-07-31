@@ -3,7 +3,8 @@
 // In a real-world application, this would interact with a real brokerage API
 // and credentials would be stored securely, not in-memory.
 
-interface BrokerageCredentials {
+export interface BrokerageCredentials {
+    platform: 'mt4' | 'mt5';
     login: string;
     password: string;
     server: string;
@@ -14,7 +15,7 @@ let credentials: BrokerageCredentials | null = null;
 export function setBrokerageCredentials(creds: BrokerageCredentials) {
     // In a real app, you would encrypt and store these credentials securely.
     credentials = creds;
-    console.log("MT5 credentials set for server:", creds.server);
+    console.log(`${creds.platform.toUpperCase()} credentials set for server:`, creds.server);
 }
 
 export function getBrokerageCredentials(): BrokerageCredentials | null {
@@ -63,6 +64,8 @@ export async function executeTrade(order: TradeOrder): Promise<{ success: boolea
 
     if (!credentials || !credentials.login || !credentials.password || !credentials.server) {
         console.warn("Brokerage not connected, but proceeding with simulation.");
+    } else {
+        console.log(`Simulating trade on ${credentials.platform.toUpperCase()} account ${credentials.login}`);
     }
     
     const currentPrice = await getStockPrice(order.symbol);

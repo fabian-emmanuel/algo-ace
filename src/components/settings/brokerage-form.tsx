@@ -19,9 +19,13 @@ import {
   FormMessage,
   FormDescription,
 } from "@/components/ui/form";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Rocket, Loader2 } from "lucide-react";
 
 const formSchema = z.object({
+  platform: z.enum(["mt4", "mt5"], {
+    required_error: "You need to select a platform.",
+  }),
   login: z.string().min(1, { message: "Login is required." }),
   password: z.string().min(1, { message: "Password is required." }),
   server: z.string().min(1, { message: "Server is required." }),
@@ -36,6 +40,7 @@ export function BrokerageForm() {
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      platform: "mt5",
       login: "",
       password: "",
       server: "",
@@ -49,7 +54,7 @@ export function BrokerageForm() {
       if (result.success) {
         toast({
           title: "Connection Successful",
-          description: "Your MT5 account has been linked.",
+          description: `Your ${data.platform.toUpperCase()} account has been linked.`,
           variant: "default",
         });
       } else {
@@ -75,10 +80,44 @@ export function BrokerageForm() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 max-w-md">
         <FormField
           control={form.control}
+          name="platform"
+          render={({ field }) => (
+            <FormItem className="space-y-3">
+              <FormLabel>Platform</FormLabel>
+              <FormControl>
+                <RadioGroup
+                  onValueChange={field.onChange}
+                  defaultValue={field.value}
+                  className="flex space-x-4"
+                >
+                  <FormItem className="flex items-center space-x-2 space-y-0">
+                    <FormControl>
+                      <RadioGroupItem value="mt5" />
+                    </FormControl>
+                    <FormLabel className="font-normal">
+                      MT5
+                    </FormLabel>
+                  </FormItem>
+                  <FormItem className="flex items-center space-x-2 space-y-0">
+                    <FormControl>
+                      <RadioGroupItem value="mt4" />
+                    </FormControl>
+                    <FormLabel className="font-normal">
+                      MT4
+                    </FormLabel>
+                  </FormItem>
+                </RadioGroup>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
           name="login"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>MT5 Login</FormLabel>
+              <FormLabel>Login</FormLabel>
               <FormControl>
                 <Input placeholder="Your account number" {...field} />
               </FormControl>
@@ -91,7 +130,7 @@ export function BrokerageForm() {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>MT5 Password</FormLabel>
+              <FormLabel>Password</FormLabel>
               <FormControl>
                 <Input type="password" placeholder="******************" {...field} />
               </FormControl>
@@ -104,7 +143,7 @@ export function BrokerageForm() {
           name="server"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>MT5 Server</FormLabel>
+              <FormLabel>Server</FormLabel>
               <FormControl>
                 <Input placeholder="e.g., MetaQuotes-Demo" {...field} />
               </FormControl>
@@ -121,7 +160,7 @@ export function BrokerageForm() {
            ) : (
             <Rocket className="mr-2 h-4 w-4" />
            )}
-          Connect MT5 Account
+          Connect Account
         </Button>
       </form>
     </Form>
