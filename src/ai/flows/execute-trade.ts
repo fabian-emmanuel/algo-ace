@@ -1,0 +1,66 @@
+'use server';
+/**
+ * @fileOverview A trade execution AI agent.
+ *
+ * - executeTrade - A function that handles the trade execution process.
+ * - ExecuteTradeInput - The input type for the executeTrade function.
+ * - ExecuteTradeOutput - The return type for the executeTrade function.
+ */
+
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+import { executeTrade as executeBrokerageTrade } from '@/services/brokerage-service';
+
+const ExecuteTradeInputSchema = z.object({
+    ticker: z.string().describe('The ticker symbol of the stock to trade.'),
+    action: z.enum(['BUY', 'SELL']).describe('The action to take (BUY or SELL).'),
+    quantity: z.number().describe('The number of shares to trade.'),
+});
+export type ExecuteTradeInput = z.infer<typeof ExecuteTradeInputSchema>;
+
+const ExecuteTradeOutputSchema = z.object({
+  success: z.boolean().describe('Whether the trade was executed successfully.'),
+  message: z.string().describe('A message detailing the result of the trade execution.'),
+});
+export type ExecuteTradeOutput = z.infer<typeof ExecuteTradeOutputSchema>;
+
+export async function executeTrade(input: ExecuteTradeInput): Promise<ExecuteTradeOutput> {
+  return executeTradeFlow(input);
+}
+
+const executeTradeTool = ai.defineTool(
+    {
+        name: 'executeTrade',
+        description: 'Executes a trade on the brokerage account.',
+        inputSchema: ExecuteTradeInputSchema,
+        outputSchema: ExecuteTradeOutputSchema,
+    },
+    async (input) => {
+        return executeBrokerageTrade(input);
+    }
+);
+
+const executeTradeFlow = ai.defineFlow(
+  {
+    name: 'executeTradeFlow',
+    inputSchema: ExecuteTradeInputSchema,
+    outputSchema: ExecuteTradeOutputSchema,
+  },
+  async (input) => {
+    const {output} = await ai.generate({
+        prompt: `Execute the following trade: ${input.action} ${input.quantity} shares of ${input.ticker}.`,
+        tools: [executeTradeTool],
+        model: 'googleai/gemini-2.0-flash',
+    });
+
+    const toolRequest = output?.choices[0].message.toolRequest;
+    if (!toolRequest) {
+        return { success: false, message: 'Trade execution failed: No tool request generated.' };
+    }
+
+    const toolResponse = await ai.runTool(toolRequest);
+    const result = toolResponse.output as ExecuteTradeOutput;
+
+    return result;
+  }
+);
