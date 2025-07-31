@@ -22,8 +22,9 @@ import {
 import { Rocket, Loader2 } from "lucide-react";
 
 const formSchema = z.object({
-  apiKey: z.string().min(1, { message: "API Key is required." }),
-  secretKey: z.string().min(1, { message: "Secret Key is required." }),
+  login: z.string().min(1, { message: "Login is required." }),
+  password: z.string().min(1, { message: "Password is required." }),
+  server: z.string().min(1, { message: "Server is required." }),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -35,8 +36,9 @@ export function BrokerageForm() {
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      apiKey: "",
-      secretKey: "",
+      login: "",
+      password: "",
+      server: "",
     },
   });
 
@@ -47,7 +49,7 @@ export function BrokerageForm() {
       if (result.success) {
         toast({
           title: "Connection Successful",
-          description: "Your brokerage account has been linked.",
+          description: "Your MT5 account has been linked.",
           variant: "default",
         });
       } else {
@@ -73,31 +75,41 @@ export function BrokerageForm() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 max-w-md">
         <FormField
           control={form.control}
-          name="apiKey"
+          name="login"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>API Key</FormLabel>
+              <FormLabel>MT5 Login</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="******************" {...field} />
+                <Input placeholder="Your account number" {...field} />
               </FormControl>
-              <FormDescription>
-                Your API key from your brokerage (e.g., Alpaca).
-              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
         />
         <FormField
           control={form.control}
-          name="secretKey"
+          name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Secret Key</FormLabel>
+              <FormLabel>MT5 Password</FormLabel>
               <FormControl>
                 <Input type="password" placeholder="******************" {...field} />
               </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="server"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>MT5 Server</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., MetaQuotes-Demo" {...field} />
+              </FormControl>
               <FormDescription>
-                Your secret key from your brokerage.
+                The name of the server your demo account is on.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -109,7 +121,7 @@ export function BrokerageForm() {
            ) : (
             <Rocket className="mr-2 h-4 w-4" />
            )}
-          Connect Brokerage
+          Connect MT5 Account
         </Button>
       </form>
     </Form>

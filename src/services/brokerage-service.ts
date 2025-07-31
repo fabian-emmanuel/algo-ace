@@ -4,8 +4,9 @@
 // and credentials would be stored securely, not in-memory.
 
 interface BrokerageCredentials {
-    apiKey: string;
-    secretKey: string;
+    login: string;
+    password: string;
+    server: string;
 }
 
 let credentials: BrokerageCredentials | null = null;
@@ -13,7 +14,7 @@ let credentials: BrokerageCredentials | null = null;
 export function setBrokerageCredentials(creds: BrokerageCredentials) {
     // In a real app, you would encrypt and store these credentials securely.
     credentials = creds;
-    console.log("Brokerage credentials set.");
+    console.log("MT5 credentials set for server:", creds.server);
 }
 
 export function getBrokerageCredentials(): BrokerageCredentials | null {
@@ -63,20 +64,20 @@ export async function getStockPrice(symbol: string): Promise<number> {
 export async function executeTrade(order: TradeOrder): Promise<{ success: boolean, message: string, pl?: number }> {
     console.log("Attempting to execute trade:", order);
 
-    if (!credentials || !credentials.apiKey || !credentials.secretKey) {
+    if (!credentials || !credentials.login || !credentials.password || !credentials.server) {
         console.error("Execution failed: Brokerage not connected.");
-        return { success: false, message: "Brokerage not connected. Please connect your brokerage account in Settings." };
+        return { success: false, message: "Brokerage not connected. Please connect your MT5 account in Settings." };
     }
 
     // Simulate trade execution
-    console.log(`Connecting with API Key: ${credentials.apiKey.substring(0, 4)}...`);
+    console.log(`Connecting to MT5 server '${credentials.server}' with login '${credentials.login}'...`);
 
     // Simulate network delay
     await new Promise(resolve => setTimeout(resolve, 1500));
     
     const price = await getStockPrice(order.symbol);
     const totalValue = price * order.quantity;
-    const assetType = order.symbol.includes('/') ? 'units' : 'shares';
+    const assetType = order.symbol.includes('/') ? 'units' : 'lots';
 
     if (order.action === 'BUY') {
         if (!portfolio[order.symbol]) {
@@ -90,7 +91,7 @@ export async function executeTrade(order: TradeOrder): Promise<{ success: boolea
     } else { // SELL
         const position = portfolio[order.symbol];
         if (!position || position.units < order.quantity) {
-            const message = `Failed to execute SELL order for ${order.quantity} ${assetType} of ${order.symbol}. Insufficient ${assetType}.`;
+            const message = `Failed to execute SELL order for ${order.quantity} ${assetType} of ${order.symbol}. Insufficient position.`;
             console.error(message);
             return { success: false, message };
         }
