@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import type { z } from "zod";
+import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { analyzeMarketDataAction } from "@/app/actions/analyzeMarketData";
 import type { AnalyzeMarketDataOutput } from "@/ai/flows/analyze-market-data";
@@ -43,7 +43,12 @@ export function AnalyzerForm() {
     setResult(null);
     setError(null);
     try {
-      const analysisResult = await analyzeMarketDataAction(data);
+      const analysisResult = await analyzeMarketDataAction({
+        ...data,
+        newsSentiment: data.newsSentiment || "",
+        technicalIndicators: data.technicalIndicators || "",
+        historicalData: data.historicalData || "",
+      });
       setResult(analysisResult);
     } catch (e: any) {
       setError(e.message);
