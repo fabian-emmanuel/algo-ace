@@ -1,8 +1,8 @@
 'use server';
 /**
- * @fileOverview AI flow to suggest stocks to trade based on market conditions.
+ * @fileOverview AI flow to suggest assets to trade based on market conditions.
  *
- * - suggestStocksToTrade - Suggests a list of stocks to trade.
+ * - suggestStocksToTrade - Suggests a list of assets to trade.
  * - SuggestStocksToTradeOutput - The return type for the suggestStocksToTrade function.
  */
 
@@ -10,7 +10,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const SuggestStocksToTradeOutputSchema = z.object({
-  tickers: z.array(z.string()).describe('A list of ticker symbols to consider for trading.'),
+  symbols: z.array(z.string()).describe('A list of symbols (stock tickers or currency pairs) to consider for trading.'),
 });
 export type SuggestStocksToTradeOutput = z.infer<typeof SuggestStocksToTradeOutputSchema>;
 
@@ -21,7 +21,7 @@ export async function suggestStocksToTrade(): Promise<SuggestStocksToTradeOutput
 const prompt = ai.definePrompt({
   name: 'suggestStocksToTradePrompt',
   output: {schema: SuggestStocksToTradeOutputSchema},
-  prompt: `You are a world-class financial analyst. Based on the current overall market sentiment and major economic news, suggest 3 to 5 US-based stock tickers that present interesting trading opportunities (either long or short) for today. Just provide the tickers.`,
+  prompt: `You are a world-class financial analyst. Based on the current overall market sentiment and major economic news, suggest 3 to 5 assets that present interesting trading opportunities (either long or short) for today. Include a mix of US-based stock tickers and major Forex currency pairs (like EUR/USD, GBP/USD, USD/JPY). Just provide the symbols.`,
 });
 
 const suggestStocksToTradeFlow = ai.defineFlow(

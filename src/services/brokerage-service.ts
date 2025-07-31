@@ -21,38 +21,43 @@ export function getBrokerageCredentials(): BrokerageCredentials | null {
 }
 
 interface TradeOrder {
-    ticker: string;
+    symbol: string;
     action: 'BUY' | 'SELL';
     quantity: number;
 }
 
-// Simulate a map of stock prices
-const stockPrices: Record<string, number> = {
+// Simulate a map of asset prices
+const assetPrices: Record<string, number> = {
     "MSFT": 305.22,
     "AMD": 165.43,
     "TSLA": 180.20,
     "AAPL": 214.50,
     "NVDA": 118.30,
     "GOOGL": 179.10,
+    "EUR/USD": 1.07,
+    "USD/JPY": 157.25,
+    "GBP/USD": 1.27,
 };
 
 // Simulate a portfolio to track cost basis
 interface PortfolioPosition {
-    shares: number;
+    units: number; // Changed from shares to be more generic
     totalCost: number;
 }
 const portfolio: Record<string, PortfolioPosition> = {};
 
-export async function getStockPrice(ticker: string): Promise<number> {
-    console.log(`Fetching price for ${ticker}...`);
-    const price = stockPrices[ticker.toUpperCase()];
+export async function getStockPrice(symbol: string): Promise<number> {
+    console.log(`Fetching price for ${symbol}...`);
+    const price = assetPrices[symbol.toUpperCase()];
     if (price) {
         // Add a small random fluctuation to simulate real-time price changes
-        const fluctuation = (Math.random() - 0.5) * 2; // between -1 and 1
-        return parseFloat((price + fluctuation).toFixed(2));
+        const fluctuation = (Math.random() - 0.5) * (price * 0.01); // Fluctuate by up to 1%
+        return parseFloat((price + fluctuation).toFixed(symbol.includes('/') ? 4 : 2));
     }
-    // Return a random price if the stock is not in our map
-    return parseFloat((Math.random() * 500 + 50).toFixed(2));
+    // Return a random price if the asset is not in our map
+    const isCurrency = symbol.includes('/');
+    const randomPrice = isCurrency ? Math.random() * 2 : Math.random() * 500 + 50;
+    return parseFloat(randomPrice.toFixed(isCurrency ? 4 : 2));
 }
 
 export async function executeTrade(order: TradeOrder): Promise<{ success: boolean, message: string, pl?: number }> {
@@ -69,37 +74,38 @@ export async function executeTrade(order: TradeOrder): Promise<{ success: boolea
     // Simulate network delay
     await new Promise(resolve => setTimeout(resolve, 1500));
     
-    const price = await getStockPrice(order.ticker);
+    const price = await getStockPrice(order.symbol);
     const totalValue = price * order.quantity;
+    const assetType = order.symbol.includes('/') ? 'units' : 'shares';
 
     if (order.action === 'BUY') {
-        if (!portfolio[order.ticker]) {
-            portfolio[order.ticker] = { shares: 0, totalCost: 0 };
+        if (!portfolio[order.symbol]) {
+            portfolio[order.symbol] = { units: 0, totalCost: 0 };
         }
-        portfolio[order.ticker].shares += order.quantity;
-        portfolio[order.ticker].totalCost += totalValue;
-        const message = `Successfully executed BUY order for ${order.quantity} shares of ${order.ticker} at $${price.toFixed(2)} for a total of $${totalValue.toFixed(2)}.`;
+        portfolio[order.symbol].units += order.quantity;
+        portfolio[order.symbol].totalCost += totalValue;
+        const message = `Successfully executed BUY order for ${order.quantity} ${assetType} of ${order.symbol} at ${price.toFixed(4)} for a total of $${totalValue.toFixed(2)}.`;
         console.log(message);
         return { success: true, message };
     } else { // SELL
-        const position = portfolio[order.ticker];
-        if (!position || position.shares < order.quantity) {
-            const message = `Failed to execute SELL order for ${order.quantity} shares of ${order.ticker}. Insufficient shares.`;
+        const position = portfolio[order.symbol];
+        if (!position || position.units < order.quantity) {
+            const message = `Failed to execute SELL order for ${order.quantity} ${assetType} of ${order.symbol}. Insufficient ${assetType}.`;
             console.error(message);
             return { success: false, message };
         }
 
-        const avgCostPerShare = position.totalCost / position.shares;
-        const costOfSoldShares = avgCostPerShare * order.quantity;
-        const profitLoss = totalValue - costOfSoldShares;
+        const avgCostPerUnit = position.totalCost / position.units;
+        const costOfSoldUnits = avgCostPerUnit * order.quantity;
+        const profitLoss = totalValue - costOfSoldUnits;
 
-        position.shares -= order.quantity;
-        position.totalCost -= costOfSoldShares;
-        if (position.shares === 0) {
-            delete portfolio[order.ticker];
+        position.units -= order.quantity;
+        position.totalCost -= costOfSoldUnits;
+        if (position.units === 0) {
+            delete portfolio[order.symbol];
         }
 
-        const message = `Successfully executed SELL order for ${order.quantity} shares of ${order.ticker} at $${price.toFixed(2)}. P/L: $${profitLoss.toFixed(2)}.`;
+        const message = `Successfully executed SELL order for ${order.quantity} ${assetType} of ${order.symbol} at ${price.toFixed(4)}. P/L: $${profitLoss.toFixed(2)}.`;
         console.log(message);
 
         return {

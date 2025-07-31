@@ -15,7 +15,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Loader2, Wand2, TrendingUp } from "lucide-react";
 
 const formSchema = z.object({
-  ticker: z.string().min(1, { message: "Ticker symbol is required." }),
+  symbol: z.string().min(1, { message: "Asset symbol is required." }),
   newsSentiment: z.string().optional(),
   technicalIndicators: z.string().optional(),
   historicalData: z.string().optional(),
@@ -31,7 +31,7 @@ export function AnalyzerForm() {
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      ticker: "",
+      symbol: "",
       newsSentiment: "",
       technicalIndicators: "",
       historicalData: "",
@@ -61,19 +61,19 @@ export function AnalyzerForm() {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">Analyze Stock</CardTitle>
+          <CardTitle className="font-headline">Analyze Asset</CardTitle>
         </CardHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <CardContent className="space-y-4">
               <FormField
                 control={form.control}
-                name="ticker"
+                name="symbol"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Ticker Symbol</FormLabel>
+                    <FormLabel>Asset Symbol</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., AAPL" {...field} />
+                      <Input placeholder="e.g., AAPL or EUR/USD" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

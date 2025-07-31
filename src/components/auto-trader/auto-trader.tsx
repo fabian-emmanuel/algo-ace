@@ -85,7 +85,7 @@ export function AutoTrader() {
         </CardHeader>
         <CardContent>
             <p className="text-sm text-muted-foreground">
-                Click Start to allow the AI to autonomously select, analyze, and trade stocks based on market conditions. The activity log will show its decisions in real-time.
+                Click Start to allow the AI to autonomously select, analyze, and trade stocks and currencies based on market conditions. The activity log will show its decisions in real-time.
             </p>
         </CardContent>
         <CardFooter className="flex gap-2">
@@ -122,7 +122,7 @@ export function AutoTrader() {
                 {isRunning && logs.length === 0 && (
                      <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-2">
                         <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                        <p>AI is selecting stocks to analyze...</p>
+                        <p>AI is selecting assets to analyze...</p>
                     </div>
                 )}
                 <div className="space-y-4">
@@ -131,7 +131,7 @@ export function AutoTrader() {
                             <log.icon className="h-6 w-6 text-primary mt-1"/>
                             <div className="flex-1 space-y-1">
                                 <div className="flex justify-between items-start">
-                                  <p className="font-semibold">{log.action} {log.ticker} <span className="text-xs text-muted-foreground font-mono">({log.timestamp})</span></p>
+                                  <p className="font-semibold">{log.action} {log.symbol} <span className="text-xs text-muted-foreground font-mono">({log.timestamp})</span></p>
                                   {log.pl !== undefined && (
                                     <Badge variant={log.pl >= 0 ? "default" : "destructive"} className={cn("text-xs", log.pl >= 0 ? 'bg-green-500/20 text-green-400 border-green-500/30' : 'bg-red-500/20 text-red-400 border-red-500/30')}>
                                       {log.pl >= 0 ? <ArrowUpRight className="h-3 w-3 mr-1"/> : <ArrowDownRight className="h-3 w-3 mr-1"/>}

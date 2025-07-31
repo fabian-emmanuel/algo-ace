@@ -4,7 +4,7 @@ import { analyzeMarketData, type AnalyzeMarketDataInput } from "@/ai/flows/analy
 import { z } from "zod";
 
 const schema = z.object({
-  ticker: z.string().min(1, "Ticker is required."),
+  symbol: z.string().min(1, "Symbol is required."),
   newsSentiment: z.string(),
   technicalIndicators: z.string(),
   historicalData: z.string(),

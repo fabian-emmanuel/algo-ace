@@ -17,14 +17,14 @@ import { executeTradeAction } from "@/app/actions/executeTrade";
 
 const suggestions = [
   {
-    ticker: "MSFT",
+    symbol: "MSFT",
     action: "BUY",
     quantity: 10,
     reason: "Strong upward trend and positive news sentiment.",
     icon: TrendingUp
   },
   {
-    ticker: "AMD",
+    symbol: "AMD",
     action: "SELL",
     quantity: 20,
     reason: "Reached resistance level, potential pullback.",
@@ -37,10 +37,10 @@ export function SuggestedTradesCard() {
   const [loading, setLoading] = useState<string | null>(null);
 
   const handleExecute = async (trade: (typeof suggestions)[0]) => {
-    setLoading(trade.ticker);
+    setLoading(trade.symbol);
     try {
       const result = await executeTradeAction({
-        ticker: trade.ticker,
+        symbol: trade.symbol,
         action: trade.action as 'BUY' | 'SELL',
         quantity: trade.quantity,
       });
@@ -82,7 +82,7 @@ export function SuggestedTradesCard() {
         <ul className="space-y-4">
           {suggestions.map((trade) => (
             <li
-              key={trade.ticker}
+              key={trade.symbol}
               className="flex items-center justify-between p-3 rounded-lg bg-secondary/50"
             >
               <div className="flex items-center gap-4">
@@ -96,14 +96,14 @@ export function SuggestedTradesCard() {
                 />
                 <div>
                   <div className="flex items-center gap-2">
-                     <h3 className="font-bold">{trade.ticker}</h3>
+                     <h3 className="font-bold">{trade.symbol}</h3>
                      <Badge variant={trade.action === "BUY" ? "default" : "destructive"} className={trade.action === 'BUY' ? 'bg-accent text-accent-foreground' : ''}>{trade.action} {trade.quantity}</Badge>
                   </div>
                   <p className="text-sm text-muted-foreground">{trade.reason}</p>
                 </div>
               </div>
-              <Button size="sm" variant="outline" onClick={() => handleExecute(trade)} disabled={loading === trade.ticker}>
-                {loading === trade.ticker ? <Loader2 className="animate-spin" /> : "Execute"}
+              <Button size="sm" variant="outline" onClick={() => handleExecute(trade)} disabled={loading === trade.symbol}>
+                {loading === trade.symbol ? <Loader2 className="animate-spin" /> : "Execute"}
               </Button>
             </li>
           ))}

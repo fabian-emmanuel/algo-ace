@@ -12,25 +12,25 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import { getStockPrice } from '@/services/brokerage-service';
 
-const getStockPriceTool = ai.defineTool(
+const getAssetPriceTool = ai.defineTool(
     {
-      name: 'getStockPrice',
-      description: 'Returns the current market value of a stock.',
+      name: 'getAssetPrice',
+      description: 'Returns the current market value of a stock or currency pair.',
       inputSchema: z.object({
-        ticker: z.string().describe('The ticker symbol of the stock.'),
+        symbol: z.string().describe('The ticker symbol of the stock or the currency pair (e.g., EUR/USD).'),
       }),
       outputSchema: z.number(),
     },
     async (input) => {
-      return getStockPrice(input.ticker);
+      return getStockPrice(input.symbol);
     }
 );
 
 const AnalyzeMarketDataInputSchema = z.object({
-  ticker: z.string().describe('The ticker symbol of the stock to analyze.'),
-  newsSentiment: z.string().describe('The news sentiment for the stock.'),
-  technicalIndicators: z.string().describe('The technical indicators for the stock.'),
-  historicalData: z.string().describe('The historical data for the stock.'),
+  symbol: z.string().describe('The ticker symbol or currency pair of the asset to analyze.'),
+  newsSentiment: z.string().describe('The news sentiment for the asset.'),
+  technicalIndicators: z.string().describe('The technical indicators for the asset.'),
+  historicalData: z.string().describe('The historical data for the asset.'),
 });
 export type AnalyzeMarketDataInput = z.infer<typeof AnalyzeMarketDataInputSchema>;
 
@@ -48,8 +48,8 @@ const prompt = ai.definePrompt({
   name: 'analyzeMarketDataPrompt',
   input: {schema: AnalyzeMarketDataInputSchema},
   output: {schema: AnalyzeMarketDataOutputSchema},
-  tools: [getStockPriceTool],
-  prompt: `You are a world-class financial analyst. Analyze the provided market data and news sentiment to identify potential trading opportunities for the given stock.\n\nTicker Symbol: {{{ticker}}}\nNews Sentiment: {{{newsSentiment}}}\nTechnical Indicators: {{{technicalIndicators}}}\nHistorical Data: {{{historicalData}}}\n\nBased on this information, identify a potential trading opportunity and provide a rationale for it. Consider factors such as price trends, news events, and technical signals. If you need the current price of a stock, use the getStockPrice tool.\n\nTrading Opportunity: \nRationale: `,
+  tools: [getAssetPriceTool],
+  prompt: `You are a world-class financial analyst. Analyze the provided market data and news sentiment to identify potential trading opportunities for the given asset.\n\nAsset Symbol: {{{symbol}}}\nNews Sentiment: {{{newsSentiment}}}\nTechnical Indicators: {{{technicalIndicators}}}\nHistorical Data: {{{historicalData}}}\n\nBased on this information, identify a potential trading opportunity and provide a rationale for it. Consider factors such as price trends, news events, and technical signals. If you need the current price of an asset, use the getAssetPrice tool.\n\nTrading Opportunity: \nRationale: `,
 });
 
 const analyzeMarketDataFlow = ai.defineFlow(

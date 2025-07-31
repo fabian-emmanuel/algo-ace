@@ -55,8 +55,8 @@ export function OpenPositionsTable() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Ticker</TableHead>
-              <TableHead className="text-right">Shares</TableHead>
+              <TableHead>Symbol</TableHead>
+              <TableHead className="text-right">Quantity</TableHead>
               <TableHead className="text-right">Avg. Price</TableHead>
               <TableHead className="text-right">Current Price</TableHead>
               <TableHead className="text-right">P/L ($)</TableHead>

@@ -4,7 +4,7 @@ import { executeTrade, type ExecuteTradeInput } from "@/ai/flows/execute-trade";
 import { z } from "zod";
 
 const schema = z.object({
-    ticker: z.string(),
+    symbol: z.string(),
     action: z.enum(['BUY', 'SELL']),
     quantity: z.number(),
 });
