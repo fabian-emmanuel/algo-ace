@@ -13,7 +13,7 @@ import { executeTrade as executeBrokerageTrade } from '@/services/brokerage-serv
 
 const ExecuteTradeInputSchema = z.object({
     ticker: z.string().describe('The ticker symbol of the stock to trade.'),
-    action: z.enum(['BUY', 'SELL']).describe('The action to take (BUY or SELL).'),
+    action: z.enum(['BUY', 'SELL', 'HOLD']).describe('The action to take (BUY, SELL, or HOLD).'),
     quantity: z.number().describe('The number of shares to trade.'),
 });
 export type ExecuteTradeInput = z.infer<typeof ExecuteTradeInputSchema>;
@@ -36,6 +36,9 @@ const executeTradeTool = ai.defineTool(
         outputSchema: ExecuteTradeOutputSchema,
     },
     async (input) => {
+        if (input.action === 'HOLD') {
+            return { success: true, message: `Holding position for ${input.ticker}.` };
+        }
         return executeBrokerageTrade(input);
     }
 );
@@ -47,6 +50,11 @@ const executeTradeFlow = ai.defineFlow(
     outputSchema: ExecuteTradeOutputSchema,
   },
   async (input) => {
+    
+    if (input.action === 'HOLD') {
+      return { success: true, message: `Holding position for ${input.ticker}. No action taken.` };
+    }
+    
     const {output} = await ai.generate({
         prompt: `Execute the following trade: ${input.action} ${input.quantity} shares of ${input.ticker}.`,
         tools: [executeTradeTool],
