@@ -1,26 +1,15 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { autoTraderAction } from "@/app/actions/autoTrader";
 import type { AutoTraderOutput } from "@/ai/flows/auto-trader";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Loader2, Play, Square, BrainCircuit, Hand, Grab, MinusCircle, PlusCircle, ServerCrash } from "lucide-react";
+import { Loader2, Play, Square, BrainCircuit, Hand, MinusCircle, PlusCircle, ServerCrash } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "../ui/scroll-area";
 
-
-const formSchema = z.object({
-  ticker: z.string().min(1, { message: "Ticker symbol is required." }),
-});
-
-type FormData = z.infer<typeof formSchema>;
 
 interface LogEntry extends AutoTraderOutput {
     timestamp: string;
@@ -43,11 +32,6 @@ export function AutoTrader() {
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
 
-  const form = useForm<FormData>({
-    resolver: zodResolver(formSchema),
-    defaultValues: { ticker: "GOOGL" },
-  });
-
   const stopTrading = () => {
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
@@ -61,20 +45,21 @@ export function AutoTrader() {
     return () => stopTrading();
   }, []);
 
-  const onSubmit = async (data: FormData) => {
+  const startTrading = async () => {
     setIsRunning(true);
     setLogs([]);
     setError(null);
 
     const run = async () => {
         try {
-            const result = await autoTraderAction(data);
-            const newLog: LogEntry = {
+            const results = await autoTraderAction();
+            const newLogs: LogEntry[] = results.map(result => ({
                 ...result,
                 timestamp: new Date().toLocaleTimeString(),
                 icon: getIcon(result.action),
-            };
-            setLogs(prev => [newLog, ...prev]);
+            }));
+            
+            setLogs(prev => [...newLogs, ...prev]);
         } catch (e: any) {
             setError(e.message);
             toast({
@@ -87,7 +72,7 @@ export function AutoTrader() {
     }
     
     await run(); // Run once immediately
-    intervalRef.current = setInterval(run, 15000); // Then every 15 seconds
+    intervalRef.current = setInterval(run, 30000); // Then every 30 seconds
   };
 
   return (
@@ -96,39 +81,25 @@ export function AutoTrader() {
         <CardHeader>
           <CardTitle className="font-headline">Auto-Trader Control</CardTitle>
         </CardHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <CardContent>
-              <FormField
-                control={form.control}
-                name="ticker"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Ticker Symbol</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., AAPL" {...field} disabled={isRunning} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </CardContent>
-            <CardFooter className="flex gap-2">
-              <Button type="submit" disabled={isRunning} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
-                {isRunning ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <Play className="mr-2 h-4 w-4" />
-                )}
-                Start
-              </Button>
-              <Button type="button" variant="outline" onClick={stopTrading} disabled={!isRunning} className="w-full">
-                  <Square className="mr-2 h-4 w-4" />
-                  Stop
-              </Button>
-            </CardFooter>
-          </form>
-        </Form>
+        <CardContent>
+            <p className="text-sm text-muted-foreground">
+                Click Start to allow the AI to autonomously select, analyze, and trade stocks based on market conditions. The activity log will show its decisions in real-time.
+            </p>
+        </CardContent>
+        <CardFooter className="flex gap-2">
+            <Button onClick={startTrading} disabled={isRunning} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
+            {isRunning ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+                <Play className="mr-2 h-4 w-4" />
+            )}
+            Start
+            </Button>
+            <Button type="button" variant="outline" onClick={stopTrading} disabled={!isRunning} className="w-full">
+                <Square className="mr-2 h-4 w-4" />
+                Stop
+            </Button>
+        </CardFooter>
       </Card>
       
       <Card className="lg:col-span-2">
@@ -139,7 +110,7 @@ export function AutoTrader() {
               </CardTitle>
           </CardHeader>
           <CardContent>
-            <ScrollArea className="h-96 w-full">
+            <ScrollArea className="h-[30rem] w-full">
                 {logs.length === 0 && !isRunning && (
                     <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-2">
                         <BrainCircuit className="h-12 w-12" />
@@ -149,7 +120,7 @@ export function AutoTrader() {
                 {isRunning && logs.length === 0 && (
                      <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-2">
                         <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                        <p>Waiting for first analysis...</p>
+                        <p>AI is selecting stocks to analyze...</p>
                     </div>
                 )}
                 <div className="space-y-4">

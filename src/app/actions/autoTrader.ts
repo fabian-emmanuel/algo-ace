@@ -1,20 +1,10 @@
 "use server";
 
-import { autoTrade, type AutoTraderInput } from "@/ai/flows/auto-trader";
-import { z } from "zod";
+import { runAutoTrader, type AutoTraderOutput } from "@/ai/flows/auto-trader";
 
-const schema = z.object({
-  ticker: z.string().min(1, "Ticker is required."),
-});
-
-export async function autoTraderAction(input: AutoTraderInput) {
-    const validatedInput = schema.safeParse(input);
-    if (!validatedInput.success) {
-        throw new Error("Invalid input.");
-    }
-    
+export async function autoTraderAction(): Promise<AutoTraderOutput[]> {
     try {
-        const result = await autoTrade(validatedInput.data);
+        const result = await runAutoTrader();
         return result;
     } catch(e) {
         console.error(e);

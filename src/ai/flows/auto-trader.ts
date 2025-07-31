@@ -3,7 +3,8 @@
 /**
  * @fileOverview An autonomous trading agent that analyzes market data and executes trades.
  *
- * - autoTrade - A function that orchestrates the analysis and trading process.
+ * - autoTrade - A function that orchestrates the analysis and trading process for a single stock.
+ * - runAutoTrader - A function that gets stock suggestions and runs the auto-trader for each.
  * - AutoTraderInput - The input type for the autoTrade function.
  * - AutoTraderOutput - The return type for the autoTrade function.
  */
@@ -12,6 +13,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import { analyzeMarketData, AnalyzeMarketDataInput } from './analyze-market-data';
 import { executeTrade, ExecuteTradeInput } from './execute-trade';
+import { suggestStocksToTrade } from './suggest-stocks-to-trade';
 
 const AutoTraderInputSchema = z.object({
   ticker: z.string().describe('The ticker symbol of the stock to trade.'),
@@ -88,3 +90,35 @@ const autoTradeFlow = ai.defineFlow(
     };
   }
 );
+
+
+const RunAutoTraderOutputSchema = z.array(AutoTraderOutputSchema);
+export type RunAutoTraderOutput = z.infer<typeof RunAutoTraderOutputSchema>;
+
+export async function runAutoTrader(): Promise<RunAutoTraderOutput> {
+    return runAutoTraderFlow();
+}
+
+const runAutoTraderFlow = ai.defineFlow(
+    {
+      name: 'runAutoTraderFlow',
+      outputSchema: RunAutoTraderOutputSchema,
+    },
+    async () => {
+      // 1. Get stock suggestions
+      const suggestions = await suggestStocksToTrade();
+      const tickers = suggestions.tickers;
+  
+      if (!tickers || tickers.length === 0) {
+        return [];
+      }
+      
+      console.log(`Auto-trader received suggestions: ${tickers.join(', ')}`);
+  
+      // 2. Run auto-trade for each ticker in parallel
+      const tradePromises = tickers.map(ticker => autoTrade({ ticker }));
+      const results = await Promise.all(tradePromises);
+  
+      return results;
+    }
+  );
