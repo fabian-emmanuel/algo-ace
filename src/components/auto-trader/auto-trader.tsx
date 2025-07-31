@@ -6,9 +6,11 @@ import type { AutoTraderOutput } from "@/ai/flows/auto-trader";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { Loader2, Play, Square, BrainCircuit, Hand, MinusCircle, PlusCircle, ServerCrash } from "lucide-react";
+import { Loader2, Play, Square, BrainCircuit, Hand, MinusCircle, PlusCircle, ServerCrash, ArrowUpRight, ArrowDownRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "../ui/scroll-area";
+import { Badge } from "../ui/badge";
+import { cn } from "@/lib/utils";
 
 
 interface LogEntry extends AutoTraderOutput {
@@ -127,8 +129,16 @@ export function AutoTrader() {
                     {logs.map((log, i) => (
                         <div key={i} className="flex items-start gap-4 p-3 rounded-lg bg-secondary/50">
                             <log.icon className="h-6 w-6 text-primary mt-1"/>
-                            <div className="flex-1">
-                                <p className="font-semibold">{log.action} {log.ticker} <span className="text-xs text-muted-foreground font-mono">({log.timestamp})</span></p>
+                            <div className="flex-1 space-y-1">
+                                <div className="flex justify-between items-start">
+                                  <p className="font-semibold">{log.action} {log.ticker} <span className="text-xs text-muted-foreground font-mono">({log.timestamp})</span></p>
+                                  {log.pl !== undefined && (
+                                    <Badge variant={log.pl >= 0 ? "default" : "destructive"} className={cn("text-xs", log.pl >= 0 ? 'bg-green-500/20 text-green-400 border-green-500/30' : 'bg-red-500/20 text-red-400 border-red-500/30')}>
+                                      {log.pl >= 0 ? <ArrowUpRight className="h-3 w-3 mr-1"/> : <ArrowDownRight className="h-3 w-3 mr-1"/>}
+                                      P/L: ${log.pl.toFixed(2)}
+                                    </Badge>
+                                  )}
+                                </div>
                                 <p className="text-sm text-muted-foreground">{log.rationale}</p>
                                 {log.tradeMessage && <p className="text-xs text-primary/80 mt-1">{log.tradeMessage}</p>}
                             </div>

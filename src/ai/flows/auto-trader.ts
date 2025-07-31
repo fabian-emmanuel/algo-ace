@@ -25,6 +25,7 @@ const AutoTraderOutputSchema = z.object({
     action: z.string(),
     rationale: z.string(),
     tradeMessage: z.string().optional(),
+    pl: z.number().optional().describe("Profit or loss from the trade, if applicable."),
 });
 export type AutoTraderOutput = z.infer<typeof AutoTraderOutputSchema>;
 
@@ -87,6 +88,7 @@ const autoTradeFlow = ai.defineFlow(
         action: decision.action,
         rationale: decision.rationale,
         tradeMessage: executionResult.message,
+        pl: executionResult.pl,
     };
   }
 );

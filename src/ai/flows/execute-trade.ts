@@ -21,6 +21,7 @@ export type ExecuteTradeInput = z.infer<typeof ExecuteTradeInputSchema>;
 const ExecuteTradeOutputSchema = z.object({
   success: z.boolean().describe('Whether the trade was executed successfully.'),
   message: z.string().describe('A message detailing the result of the trade execution.'),
+  pl: z.number().optional().describe("Profit or loss from the trade, if applicable."),
 });
 export type ExecuteTradeOutput = z.infer<typeof ExecuteTradeOutputSchema>;
 

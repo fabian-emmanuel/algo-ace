@@ -36,6 +36,13 @@ const stockPrices: Record<string, number> = {
     "GOOGL": 179.10,
 };
 
+// Simulate a portfolio to track cost basis
+interface PortfolioPosition {
+    shares: number;
+    totalCost: number;
+}
+const portfolio: Record<string, PortfolioPosition> = {};
+
 export async function getStockPrice(ticker: string): Promise<number> {
     console.log(`Fetching price for ${ticker}...`);
     const price = stockPrices[ticker.toUpperCase()];
@@ -48,7 +55,7 @@ export async function getStockPrice(ticker: string): Promise<number> {
     return parseFloat((Math.random() * 500 + 50).toFixed(2));
 }
 
-export async function executeTrade(order: TradeOrder): Promise<{ success: boolean, message: string }> {
+export async function executeTrade(order: TradeOrder): Promise<{ success: boolean, message: string, pl?: number }> {
     console.log("Attempting to execute trade:", order);
 
     if (!credentials || !credentials.apiKey || !credentials.secretKey) {
@@ -63,13 +70,42 @@ export async function executeTrade(order: TradeOrder): Promise<{ success: boolea
     await new Promise(resolve => setTimeout(resolve, 1500));
     
     const price = await getStockPrice(order.ticker);
-    const totalCost = price * order.quantity;
+    const totalValue = price * order.quantity;
 
-    const message = `Successfully executed ${order.action} order for ${order.quantity} shares of ${order.ticker} at $${price.toFixed(2)} for a total of $${totalCost.toFixed(2)}.`;
-    console.log(message);
+    if (order.action === 'BUY') {
+        if (!portfolio[order.ticker]) {
+            portfolio[order.ticker] = { shares: 0, totalCost: 0 };
+        }
+        portfolio[order.ticker].shares += order.quantity;
+        portfolio[order.ticker].totalCost += totalValue;
+        const message = `Successfully executed BUY order for ${order.quantity} shares of ${order.ticker} at $${price.toFixed(2)} for a total of $${totalValue.toFixed(2)}.`;
+        console.log(message);
+        return { success: true, message };
+    } else { // SELL
+        const position = portfolio[order.ticker];
+        if (!position || position.shares < order.quantity) {
+            const message = `Failed to execute SELL order for ${order.quantity} shares of ${order.ticker}. Insufficient shares.`;
+            console.error(message);
+            return { success: false, message };
+        }
 
-    return {
-        success: true,
-        message: message,
-    };
+        const avgCostPerShare = position.totalCost / position.shares;
+        const costOfSoldShares = avgCostPerShare * order.quantity;
+        const profitLoss = totalValue - costOfSoldShares;
+
+        position.shares -= order.quantity;
+        position.totalCost -= costOfSoldShares;
+        if (position.shares === 0) {
+            delete portfolio[order.ticker];
+        }
+
+        const message = `Successfully executed SELL order for ${order.quantity} shares of ${order.ticker} at $${price.toFixed(2)}. P/L: $${profitLoss.toFixed(2)}.`;
+        console.log(message);
+
+        return {
+            success: true,
+            message: message,
+            pl: parseFloat(profitLoss.toFixed(2)),
+        };
+    }
 }
