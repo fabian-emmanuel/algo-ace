@@ -1,81 +1,21 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { autoTraderAction } from "@/app/actions/autoTrader";
-import type { AutoTraderOutput } from "@/ai/flows/auto-trader";
-
+import { useAutoTrader } from "@/context/auto-trader-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Loader2, Play, Square, BrainCircuit, Hand, MinusCircle, PlusCircle, ServerCrash, ArrowUpRight, ArrowDownRight } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "../ui/scroll-area";
 import { Badge } from "../ui/badge";
 import { cn } from "@/lib/utils";
 
-
-interface LogEntry extends AutoTraderOutput {
-    timestamp: string;
-    icon: React.ElementType;
-}
-
-const getIcon = (action: string) => {
-    switch(action) {
-        case 'BUY': return PlusCircle;
-        case 'SELL': return MinusCircle;
-        case 'HOLD': return Hand;
-        default: return BrainCircuit;
-    }
-}
-
 export function AutoTrader() {
-  const [isRunning, setIsRunning] = useState(false);
-  const [logs, setLogs] = useState<LogEntry[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-  const { toast } = useToast();
-
-  const stopTrading = () => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-    setIsRunning(false);
-  };
-  
-  useEffect(() => {
-    // Stop trading when the component unmounts
-    return () => stopTrading();
-  }, []);
-
-  const startTrading = async () => {
-    setIsRunning(true);
-    setLogs([]);
-    setError(null);
-
-    const run = async () => {
-        try {
-            const results = await autoTraderAction();
-            const newLogs: LogEntry[] = results.map(result => ({
-                ...result,
-                timestamp: new Date().toLocaleTimeString(),
-                icon: getIcon(result.action),
-            }));
-            
-            setLogs(prev => [...newLogs, ...prev]);
-        } catch (e: any) {
-            setError(e.message);
-            toast({
-                title: "An Error Occurred",
-                description: e.message,
-                variant: "destructive"
-            });
-            stopTrading();
-        }
-    }
-    
-    await run(); // Run once immediately
-    intervalRef.current = setInterval(run, 30000); // Then every 30 seconds
-  };
+  const { 
+    isRunning, 
+    logs, 
+    error, 
+    startTrading, 
+    stopTrading 
+  } = useAutoTrader();
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
