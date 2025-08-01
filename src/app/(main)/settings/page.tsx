@@ -1,4 +1,5 @@
 import { BrokerageForm } from "@/components/settings/brokerage-form";
+import { LlmForm } from "@/components/settings/llm-form";
 import {
   Card,
   CardContent,
@@ -15,20 +16,33 @@ export default function SettingsPage() {
           Settings
         </h1>
         <p className="text-muted-foreground">
-          Manage your account and brokerage connections.
+          Manage your account and API connections.
         </p>
       </header>
-      <Card>
-        <CardHeader>
-          <CardTitle>Brokerage Integration</CardTitle>
-          <CardDescription>
-            Connect to your brokerage account to execute trades automatically.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <BrokerageForm />
-        </CardContent>
-      </Card>
+      <div className="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Brokerage Integration</CardTitle>
+            <CardDescription>
+              Connect to your brokerage account to execute trades automatically.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <BrokerageForm />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>LLM Configuration</CardTitle>
+            <CardDescription>
+              Provide your API key for the generative AI model.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <LlmForm />
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
