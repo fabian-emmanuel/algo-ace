@@ -37,9 +37,10 @@ const formSchema = z.object({
 type FormData = z.infer<typeof formSchema>;
 
 const models = [
-    { value: "googleai/gemini-2.0-flash", label: "Gemini 2.0 Flash" },
     { value: "googleai/gemini-pro", label: "Gemini Pro" },
+    { value: "googleai/gemini-2.0-flash", label: "Gemini 2.0 Flash" },
     { value: "googleai/gemini-1.5-flash-latest", label: "Gemini 1.5 Flash" },
+    { value: "googleai/gemini-1.5-pro-latest", label: "Gemini 1.5 Pro" },
 ];
 
 export function LlmForm() {
