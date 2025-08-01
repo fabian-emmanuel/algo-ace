@@ -6,7 +6,7 @@ import { z } from "zod";
 
 const schema = z.object({
   apiKey: z.string().min(1, { message: "API Key is required." }),
-  model: z.string().min(1, { message: "Model is required." }),
+  model: z.string().min(1, { message: "Please select a model." }),
 });
 
 export async function updateLlmAction(input: LlmCredentials) {

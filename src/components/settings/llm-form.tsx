@@ -12,6 +12,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Form,
   FormControl,
   FormField,
@@ -28,6 +35,12 @@ const formSchema = z.object({
 });
 
 type FormData = z.infer<typeof formSchema>;
+
+const models = [
+    { value: "googleai/gemini-2.0-flash", label: "Gemini 2.0 Flash" },
+    { value: "googleai/gemini-pro", label: "Gemini Pro" },
+    { value: "googleai/gemini-1.5-flash-latest", label: "Gemini 1.5 Flash" },
+];
 
 export function LlmForm() {
   const { toast } = useToast();
@@ -106,9 +119,20 @@ export function LlmForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Model</FormLabel>
-              <FormControl>
-                <Input placeholder="e.g. googleai/gemini-2.0-flash" {...field} />
-              </FormControl>
+              <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a model" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {models.map((model) => (
+                    <SelectItem key={model.value} value={model.value}>
+                      {model.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <FormDescription>
                 The generative model to use for AI tasks.
               </FormDescription>
