@@ -11,6 +11,7 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import { getStockPrice } from '@/services/brokerage-service';
+import { getModel } from '@/services/llm-service';
 
 const getAssetPriceTool = ai.defineTool(
     {
@@ -59,7 +60,7 @@ const analyzeMarketDataFlow = ai.defineFlow(
     outputSchema: AnalyzeMarketDataOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    const {output} = await prompt(input, { model: getModel() });
     return output!;
   }
 );

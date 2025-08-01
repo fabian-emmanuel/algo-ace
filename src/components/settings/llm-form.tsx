@@ -4,8 +4,9 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { updateLlmAction } from "@/app/actions/llm";
+import { getLlmCredentials } from "@/services/llm-service";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +24,7 @@ import { Save, Loader2 } from "lucide-react";
 
 const formSchema = z.object({
   apiKey: z.string().min(1, { message: "API Key is required." }),
+  model: z.string().min(1, { message: "Model is required." }),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -30,13 +32,25 @@ type FormData = z.infer<typeof formSchema>;
 export function LlmForm() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
-
+  
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       apiKey: "",
+      model: "",
     },
   });
+
+  useEffect(() => {
+    const creds = getLlmCredentials();
+    if (creds) {
+        form.reset({
+            apiKey: creds.apiKey,
+            model: creds.model,
+        });
+    }
+  }, [form]);
+
 
   const onSubmit = async (data: FormData) => {
     setLoading(true);
@@ -44,14 +58,14 @@ export function LlmForm() {
       const result = await updateLlmAction(data);
       if (result.success) {
         toast({
-          title: "API Key Saved",
-          description: "Your LLM API key has been configured for this session.",
+          title: "Settings Saved",
+          description: "Your LLM settings have been configured for this session.",
           variant: "default",
         });
-        form.reset({ apiKey: "" });
       } else {
         toast({
           title: "Save Failed",
+          // @ts-ignore
           description: result.message,
           variant: "destructive",
         });
@@ -86,13 +100,29 @@ export function LlmForm() {
             </FormItem>
           )}
         />
+        <FormField
+          control={form.control}
+          name="model"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Model</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g. googleai/gemini-2.0-flash" {...field} />
+              </FormControl>
+              <FormDescription>
+                The generative model to use for AI tasks.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <Button type="submit" disabled={loading} className="">
           {loading ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
            ) : (
             <Save className="mr-2 h-4 w-4" />
            )}
-          Save Key
+          Save Settings
         </Button>
       </form>
     </Form>

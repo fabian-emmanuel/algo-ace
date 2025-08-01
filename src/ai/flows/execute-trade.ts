@@ -10,6 +10,7 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import { executeTrade as executeBrokerageTrade } from '@/services/brokerage-service';
+import { getModel } from '@/services/llm-service';
 
 const ExecuteTradeInputSchema = z.object({
     symbol: z.string().describe('The symbol of the asset to trade (e.g. stock ticker or currency pair).'),
@@ -59,7 +60,7 @@ const executeTradeFlow = ai.defineFlow(
     const {output} = await ai.generate({
         prompt: `Execute the following trade: ${input.action} ${input.quantity} of ${input.symbol}.`,
         tools: [executeTradeTool],
-        model: 'googleai/gemini-2.0-flash',
+        model: getModel(),
     });
 
     const toolRequest = output?.choices[0].message.toolRequest;

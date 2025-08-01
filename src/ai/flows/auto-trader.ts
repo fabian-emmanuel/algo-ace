@@ -14,6 +14,7 @@ import {z} from 'genkit';
 import { analyzeMarketData, AnalyzeMarketDataInput } from './analyze-market-data';
 import { executeTrade, ExecuteTradeInput } from './execute-trade';
 import { suggestStocksToTrade } from './suggest-stocks-to-trade';
+import { getModel } from '@/services/llm-service';
 
 const AutoTraderInputSchema = z.object({
   symbol: z.string().describe('The symbol of the asset to trade (e.g. stock ticker or currency pair).'),
@@ -73,7 +74,7 @@ const autoTradeFlow = ai.defineFlow(
     const decisionResult = await analysisPrompt({
         analysis: `${analysisResult.tradingOpportunity} Rationale: ${analysisResult.rationale}`,
         symbol: input.symbol,
-    });
+    }, { model: getModel() });
     const decision = decisionResult.output!;
 
     // 3. Execute Trade (or not)

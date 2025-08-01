@@ -8,6 +8,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { getModel } from '@/services/llm-service';
 
 const SuggestStocksToTradeOutputSchema = z.object({
   symbols: z.array(z.string()).describe('A list of symbols (stock tickers or currency pairs) to consider for trading.'),
@@ -30,7 +31,7 @@ const suggestStocksToTradeFlow = ai.defineFlow(
     outputSchema: SuggestStocksToTradeOutputSchema,
   },
   async () => {
-    const {output} = await prompt({});
+    const {output} = await prompt({}, { model: getModel() });
     return output!;
   }
 );

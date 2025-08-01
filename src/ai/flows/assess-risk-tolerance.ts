@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { getModel } from '@/services/llm-service';
 
 const AssessRiskToleranceInputSchema = z.object({
   questionnaire: z
@@ -45,8 +46,7 @@ const assessRiskToleranceFlow = ai.defineFlow(
     outputSchema: AssessRiskToleranceOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    const {output} = await prompt(input, { model: getModel() });
     return output!;
   }
 );
-
